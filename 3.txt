@@ -1,0 +1,212 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class LibraryItem
+{
+public:
+    virtual void display() = 0;
+};
+
+class Book : public LibraryItem
+{
+private:
+    string title;
+    string author;
+    int pages;
+
+public:
+    Book(){}
+
+    Book(string t,string a,int p)
+    {
+        title = t;
+        author = a;
+        pages = p;
+    }
+
+    int getPages()
+    {
+        return pages;
+    }
+
+    string getTitle()
+    {
+        return title;
+    }
+
+    void display()
+    {
+        cout << "Book: " << title << " Author: " << author << " Pages: " << pages << endl;
+    }
+};
+
+class Newspaper : public LibraryItem
+{
+private:
+    string name;
+    string date;
+    string edition;
+
+public:
+    Newspaper(){}
+
+    Newspaper(string n,string d,string e)
+    {
+        name = n;
+        date = d;
+        edition = e;
+    }
+
+    string getName()
+    {
+        return name;
+    }
+
+    string getEdition()
+    {
+        return edition;
+    }
+
+    void display()
+    {
+        cout << "Newspaper: " << name << " Date: " << date << " Edition: " << edition << endl;
+    }
+};
+
+class Library
+{
+private:
+    Book books[10];
+    Newspaper papers[10];
+    int a = 0;
+    int b = 0;
+
+public:
+
+    void addBook(Book x)
+    {
+        books[a] = x;
+        a++;
+    }
+
+    void addNewspaper(Newspaper x)
+    {
+        papers[b] = x;
+        b++;
+    }
+
+    void displayCollection()
+    {
+        cout << "Books:" << endl;
+
+        for(int i=0;i<a;i++)
+            books[i].display();
+
+        cout << "Newspapers:" << endl;
+
+        for(int i=0;i<b;i++)
+            papers[i].display();
+    }
+
+    void sortBooksByPages()
+    {
+        for(int i=0;i<a-1;i++)
+        {
+            int min = i;
+
+            for(int j=i+1;j<a;j++)
+            {
+                if(books[j].getPages() < books[min].getPages())
+                    min = j;
+            }
+
+            Book temp = books[i];
+            books[i] = books[min];
+            books[min] = temp;
+        }
+    }
+
+    void sortNewspapersByEdition()
+    {
+        for(int i=0;i<b-1;i++)
+        {
+            int min = i;
+
+            for(int j=i+1;j<b;j++)
+            {
+                if(papers[j].getEdition() < papers[min].getEdition())
+                    min = j;
+            }
+
+            Newspaper temp = papers[i];
+            papers[i] = papers[min];
+            papers[min] = temp;
+        }
+    }
+
+    Book* searchBookByTitle(string t)
+    {
+        for(int i=0;i<a;i++)
+        {
+            if(books[i].getTitle() == t)
+                return &books[i];
+        }
+
+        return NULL;
+    }
+
+    Newspaper* searchNewspaperByName(string n)
+    {
+        for(int i=0;i<b;i++)
+        {
+            if(papers[i].getName() == n)
+                return &papers[i];
+        }
+
+        return NULL;
+    }
+};
+
+int main()
+{
+    Book book1("The Catcher in the Rye","J.D. Salinger",277);
+    Book book2("To Kill a Mockingbird","Harper Lee",324);
+
+    Newspaper n1("Washington Post","2024-10-13","Morning Edition");
+    Newspaper n2("The Times","2024-10-12","Weekend Edition");
+
+    Library lib;
+
+    lib.addBook(book1);
+    lib.addBook(book2);
+    lib.addNewspaper(n1);
+    lib.addNewspaper(n2);
+
+    cout << "Before Sorting:" << endl;
+    lib.displayCollection();
+
+    lib.sortBooksByPages();
+    lib.sortNewspapersByEdition();
+
+    cout << endl << "After Sorting:" << endl;
+    lib.displayCollection();
+
+    Book* b = lib.searchBookByTitle("The Catcher in the Rye");
+
+    if(b != NULL)
+    {
+        cout << endl << "Found Book:" << endl;
+        b->display();
+    }
+
+    Newspaper* p = lib.searchNewspaperByName("The Times");
+
+    if(p != NULL)
+    {
+        cout << endl << "Found Newspaper:" << endl;
+        p->display();
+    }
+
+    return 0;
+}
